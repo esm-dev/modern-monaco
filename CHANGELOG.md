@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.5.0
+
+- Support loading themes at runtime via `loadTheme(theme)` (#67)
+- Allow sharing a Shiki `Highlighter` between Monaco and external highlighting via `InitOptions.highlighter`, add `ShikiInitOptions.engine`, and publish TypeScript types for `modern-monaco/shiki` (`types/shiki.d.ts`) (#71)
+- Load Oniguruma from binary `dist/onig.wasm` (exported as `modern-monaco/onig.wasm`) instead of base64-inlined JS (#70)
+- Upgrade `monaco-editor-core` to 0.57.0 (#68)
+- Fix TypeScript LSP `openModel()` switching the editor's active model when resolving imports (#65)
+- Fix TypeScript LSP failing to resolve types for modules behind an HTTP redirect (#64)
+
+## v0.4.2
+
+- Fix `normalizeColor` (#61)
+- Upgrade `@shikijs/core` and `@shikijs/engine-oniguruma` to 4.1.0
+
+## v0.4.1
+
+- Upgrade `typescript` to 6.0.3 and set peer dependency to `>= 6.0.0`
+- Upgrade `@shikijs/core` and `@shikijs/engine-oniguruma` to 4.0.2
+- Upgrade `tm-grammars` to 1.31.15 and `tm-themes` to 1.12.2
+- Update `language-configurations.json`
+
 ## v0.4.0
 
 - Introduce `diagnosticsOptions` option for lsp (#59)
