@@ -292,7 +292,7 @@ export function lazy(options?: InitOptions) {
             if (workspace) {
               const storeViewState = () => {
                 const currentModel = editor.getModel();
-                if (currentModel?.uri.scheme === "file") {
+                if (currentModel?.uri.scheme === "file" && !currentModel.uri.path.startsWith("/.inmemory/")) {
                   const state = editor.saveViewState();
                   if (state) {
                     state.viewState.scrollTop ??= editor.getScrollTop();

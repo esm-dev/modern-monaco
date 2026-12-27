@@ -95,3 +95,49 @@ if (isMacintosh) {
     console.log("[patch-5]", path.slice("node_modules/".length));
   }
 }
+
+// [patch-6] let quick inputs (e.g. the command palette) overflow small editors, and keep them inside the window
+const quickInputAreaJs = `// Added by modern-monaco
+// The area that quick inputs are laid out in, relative to the editor: at least 600x600 (or the window size) if the editor allows overflow.
+const quickInputArea = (editor) => {
+  let { width, height } = editor.getLayoutInfo(), top = 0, left = 0;
+  if (editor.getRawOptions().allowOverflow !== false) {
+    const domNode = editor.getDomNode(), rect = domNode.getBoundingClientRect(), { innerWidth, innerHeight } = domNode.ownerDocument.defaultView;
+    const editorWidth = width;
+    width = Math.max(width, Math.min(600, innerWidth));
+    height = Math.max(height, Math.min(600, innerHeight));
+    // the list takes up to 40% of the height, plus about 60px for the input box
+    top = Math.min(0, Math.max(-rect.top, innerHeight - rect.top - height * 0.4 - 60));
+    if (width > editorWidth) left = Math.min(0, Math.max(-rect.left, innerWidth - rect.left - width));
+  }
+  return { top, left, width, height };
+};
+`;
+{
+  const path = "node_modules/monaco-editor-core/esm/vs/editor/standalone/browser/quickInput/standaloneQuickInputService.js";
+  const js = await Bun.file(path).text();
+  if (!js.includes(quickInputAreaJs)) {
+    const replaces = [
+      ["editor.getLayoutInfo()", "quickInputArea(editor)"],
+      ["editor.onDidLayoutChange", "Event.map(editor.onDidLayoutChange, () => quickInputArea(editor))"],
+      ["let EditorScopedQuickInputService =", quickInputAreaJs + "let EditorScopedQuickInputService ="],
+      ["const widget = contribution.widget;", "const widget = contribution.widget;\nthis._register(this._onShow.event(() => editor.layoutOverlayWidget(widget)));"],
+      ["this.codeEditor = codeEditor;", "this.codeEditor = codeEditor;\nthis.allowEditorOverflow = true;"],
+      ["return { preference: { top: 0, left: 0 } };", "const { top, left } = quickInputArea(this.codeEditor);\nreturn { preference: { top, left } };"],
+    ];
+    await Bun.write(path, replaces.reduce((js, [search, replace]) => js.replaceAll(search, replace), js));
+    console.log("[patch-6]", path.slice("node_modules/".length));
+  }
+}
+
+// [patch-7] fix the position of overflowing overlay widgets on scrolled pages when `fixedOverflowWidgets` is enabled
+{
+  const path = "node_modules/monaco-editor-core/esm/vs/editor/browser/viewParts/overlayWidgets/overlayWidgets.js";
+  const js = await Bun.file(path).text();
+  const search = "dom.getDomNodePagePosition(this._viewDomNode.domNode)";
+  const replace = "this._viewDomNode.domNode.getBoundingClientRect()";
+  if (js.includes(search)) {
+    await Bun.write(path, js.replace(search, replace));
+    console.log("[patch-7]", path.slice("node_modules/".length));
+  }
+}
