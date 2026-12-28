@@ -6,6 +6,9 @@
 - Fix the position of overflowing overlay widgets on scrolled pages when `fixedOverflowWidgets` is enabled
 - Fix `uri.with is not a function` errors, such as in diff editors, for models created without a URI
 - Set the `typescript` peer dependency to `^6.0.0`. TypeScript 7's main module has no language service, so loading modern-monaco from esm.sh failed to start the TypeScript worker
+- Support decorations with a `lineHeight` in diff editors, and keep both sides aligned
+- Fix the original text not wrapping after a diff editor goes from the inline view back to side by side
+- Fix a sliver of the original text showing in the inline view of diff editors without margins
 
 ## v0.5.0
 
