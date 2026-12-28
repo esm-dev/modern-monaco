@@ -122,7 +122,10 @@ const quickInputArea = (editor) => {
       ["editor.getLayoutInfo()", "quickInputArea(editor)"],
       ["editor.onDidLayoutChange", "Event.map(editor.onDidLayoutChange, () => quickInputArea(editor))"],
       ["let EditorScopedQuickInputService =", quickInputAreaJs + "let EditorScopedQuickInputService ="],
-      ["const widget = contribution.widget;", "const widget = contribution.widget;\nthis._register(this._onShow.event(() => editor.layoutOverlayWidget(widget)));"],
+      [
+        "const widget = contribution.widget;",
+        "const widget = contribution.widget;\nthis._register(this._onShow.event(() => { this.controller.layout(quickInputArea(editor), 0); editor.layoutOverlayWidget(widget); }));",
+      ],
       ["this.codeEditor = codeEditor;", "this.codeEditor = codeEditor;\nthis.allowEditorOverflow = true;"],
       ["return { preference: { top: 0, left: 0 } };", "const { top, left } = quickInputArea(this.codeEditor);\nreturn { preference: { top, left } };"],
     ];
