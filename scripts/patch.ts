@@ -127,6 +127,8 @@ const quickInputArea = (editor) => {
         "const widget = contribution.widget;\nthis._register(this._onShow.event(() => { this.controller.layout(quickInputArea(editor), 0); editor.layoutOverlayWidget(widget); }));",
       ],
       ["this.codeEditor = codeEditor;", "this.codeEditor = codeEditor;\nthis.allowEditorOverflow = true;"],
+      // the same layer as `.quick-input-widget`, which can't rise above its container
+      ["this.domNode = document.createElement('div');", "this.domNode = document.createElement('div');\nthis.domNode.style.zIndex = '2550';"],
       ["return { preference: { top: 0, left: 0 } };", "const { top, left } = quickInputArea(this.codeEditor);\nreturn { preference: { top, left } };"],
     ];
     await Bun.write(path, replaces.reduce((js, [search, replace]) => js.replaceAll(search, replace), js));
