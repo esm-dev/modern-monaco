@@ -10,6 +10,7 @@
 - Fix the original text not wrapping after a diff editor goes from the inline view back to side by side
 - Fix a sliver of the original text showing in the inline view of diff editors without margins
 - Show the command palette and other quick inputs above the rest of the page
+- Fix menu shortcuts and case conversion in browsers set to Turkish (#69)
 
 ## v0.5.0
 

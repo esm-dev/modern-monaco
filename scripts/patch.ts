@@ -208,3 +208,22 @@ const quickInputArea = (editor) => {
     console.log("[patch-10]", path.slice("node_modules/".length));
   }
 }
+
+// [patch-11] use locale-independent case conversion for menu mnemonics and text transformations
+{
+  const paths = [
+    "node_modules/monaco-editor-core/esm/vs/base/browser/ui/menu/menu.js",
+    "node_modules/monaco-editor-core/esm/vs/editor/contrib/linesOperations/browser/linesOperations.js",
+    "node_modules/monaco-editor-core/esm/vs/editor/contrib/snippet/browser/snippetParser.js",
+  ];
+  for (const path of paths) {
+    const js = await Bun.file(path).text();
+    if (js.includes(".toLocaleLowerCase()") || js.includes(".toLocaleUpperCase()")) {
+      const replaced = js
+        .replaceAll(".toLocaleLowerCase()", ".toLowerCase()")
+        .replaceAll(".toLocaleUpperCase()", ".toUpperCase()");
+      await Bun.write(path, replaced);
+      console.log("[patch-11]", path.slice("node_modules/".length));
+    }
+  }
+}
