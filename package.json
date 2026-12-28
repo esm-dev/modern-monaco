@@ -60,6 +60,7 @@
     "prepare": "bun scripts/patch.ts",
     "update-language-configurations": "bun scripts/update-language-configurations.ts",
     "dev": "bun scripts/dev.ts",
+    "release": "bun scripts/release.ts",
     "fmt": "dprint fmt"
   },
   "files": [
