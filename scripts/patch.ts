@@ -127,6 +127,8 @@ const quickInputArea = (editor) => {
         "const widget = contribution.widget;\nthis._register(this._onShow.event(() => { this.controller.layout(quickInputArea(editor), 0); editor.layoutOverlayWidget(widget); }));",
       ],
       ["this.codeEditor = codeEditor;", "this.codeEditor = codeEditor;\nthis.allowEditorOverflow = true;"],
+      // the same layer as `.quick-input-widget`, which can't rise above its container
+      ["this.domNode = document.createElement('div');", "this.domNode = document.createElement('div');\nthis.domNode.style.zIndex = '2550';"],
       ["return { preference: { top: 0, left: 0 } };", "const { top, left } = quickInputArea(this.codeEditor);\nreturn { preference: { top, left } };"],
     ];
     await Bun.write(path, replaces.reduce((js, [search, replace]) => js.replaceAll(search, replace), js));
@@ -146,7 +148,68 @@ const quickInputArea = (editor) => {
   }
 }
 
-// [patch-8] use locale-independent case conversion for menu mnemonics and text transformations
+// [patch-8] support decorations with a `lineHeight` in diff editors
+{
+  const dir = "node_modules/monaco-editor-core/esm/vs/editor/browser/widget/diffEditor/components/";
+  const patches: [string, [string, string][]][] = [
+    ["diffEditorEditors.js", [["clonedOptions.allowVariableLineHeights = false;", ""]]],
+    ["diffEditorViewZones/diffEditorViewZones.js", [
+      // measure each line, instead of only counting how many times it wraps
+      ["if (hasWrapping) {", "const viewModel = editor._getViewModel();\n    if (hasWrapping || viewModel._getCustomLineHeights().length) {"],
+      [
+        "if (lineCount > 1) {",
+        `const firstLine = coordinatesConverter.convertModelPositionToViewPosition(new Position(i, 1)).lineNumber;
+            let height = 0;
+            for (let j = 0; j < lineCount; j++) height += viewModel.viewLayout.getLineHeightForLineNumber(firstLine + j);
+            if (lineCount > 0 && height !== editorLineHeight) {`,
+      ],
+      ["heightInPx: editorLineHeight * (lineCount - 1)", "heightInPx: height - editorLineHeight"],
+      // in the inline view, removed lines take as much room as they do in the hidden original editor
+      [
+        "heightInPx: result.heightInLines * modLineHeight,",
+        "heightInPx: result.heightInLines * modLineHeight + a.originalHeightInPx - a.originalRange.length * modLineHeight,",
+      ],
+      [
+        "const originalModelTokenizationCompleted =",
+        `this._register(this._editors.original.onDidChangeLineHeight(() => updateImmediately.schedule()));
+        this._register(this._editors.modified.onDidChangeLineHeight(() => updateImmediately.schedule()));
+        const originalModelTokenizationCompleted =`,
+      ],
+    ]],
+  ];
+  for (const [file, replaces] of patches) {
+    const js = await Bun.file(dir + file).text();
+    if (js.includes(replaces[0][0])) {
+      await Bun.write(dir + file, replaces.reduce((js, [search, replace]) => js.replace(search, replace), js));
+      console.log("[patch-8]", (dir + file).slice("node_modules/".length));
+    }
+  }
+}
+
+// [patch-9] wrap the original text again when a diff editor goes from the inline view back to side by side
+{
+  const path = "node_modules/monaco-editor-core/esm/vs/editor/browser/widget/diffEditor/components/diffEditorEditors.js";
+  const js = await Bun.file(path).text();
+  const search = "result.unicodeHighlight = this._options.editorOptions.get().unicodeHighlight || {};";
+  const replace = search + "\nresult.wordWrapOverride2 = this._options.editorOptions.get().wordWrapOverride2;";
+  if (!js.includes(replace)) {
+    await Bun.write(path, js.replace(search, replace));
+    console.log("[patch-9]", path.slice("node_modules/".length));
+  }
+}
+
+// [patch-10] hide the original text in the inline view of diff editors, where it shows beside the modified text if there are no margins
+{
+  const path = "node_modules/monaco-editor-core/esm/vs/editor/browser/widget/diffEditor/style.css";
+  const css = await Bun.file(path).text();
+  const rule = "\n.monaco-diff-editor:not(.side-by-side) .editor.original .lines-content {\n\tvisibility: hidden;\n}\n";
+  if (!css.includes(rule)) {
+    await Bun.write(path, css + rule);
+    console.log("[patch-10]", path.slice("node_modules/".length));
+  }
+}
+
+// [patch-11] use locale-independent case conversion for menu mnemonics and text transformations
 {
   const paths = [
     "node_modules/monaco-editor-core/esm/vs/base/browser/ui/menu/menu.js",
@@ -160,7 +223,7 @@ const quickInputArea = (editor) => {
         .replaceAll(".toLocaleLowerCase()", ".toLowerCase()")
         .replaceAll(".toLocaleUpperCase()", ".toUpperCase()");
       await Bun.write(path, replaced);
-      console.log("[patch-8]", path.slice("node_modules/".length));
+      console.log("[patch-11]", path.slice("node_modules/".length));
     }
   }
 }

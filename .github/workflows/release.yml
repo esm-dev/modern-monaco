@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release
+      id-token: write # publish to npm as a trusted publisher, without a token
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+      - run: bun install --frozen-lockfile
+      - run: npm publish
+      - name: Create the GitHub release
+        run: |
+          awk '/^## /{ found = $2 == ENVIRON["GITHUB_REF_NAME"]; next } found' CHANGELOG.md |
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file - --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
