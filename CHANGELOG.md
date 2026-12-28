@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.5.1
 
 - Let the command palette and other quick inputs extend beyond small editors, and keep them inside the window. Set the editor option `allowOverflow: false` for the previous behavior. If a small editor's parent has `overflow: hidden`, the parent clips the list and may scroll the input box out of view: set `fixedOverflowWidgets: true` or `allowOverflow: false` there
 - Fix the position of overflowing overlay widgets on scrolled pages when `fixedOverflowWidgets` is enabled
