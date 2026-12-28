@@ -21,7 +21,7 @@
         "vscode-languageserver-types": "3.17.5",
       },
       "peerDependencies": {
-        "typescript": ">= 6.0.0",
+        "typescript": "^6.0.0",
       },
     },
   },
