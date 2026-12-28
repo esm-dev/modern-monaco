@@ -101,8 +101,9 @@ const quickInputAreaJs = `// Added by modern-monaco
 // The area that quick inputs are laid out in, relative to the editor: at least 600x600 (or the window size) if the editor allows overflow.
 const quickInputArea = (editor) => {
   let { width, height } = editor.getLayoutInfo(), top = 0, left = 0;
-  if (editor.getRawOptions().allowOverflow !== false) {
-    const domNode = editor.getDomNode(), rect = domNode.getBoundingClientRect(), { innerWidth, innerHeight } = domNode.ownerDocument.defaultView;
+  const domNode = editor.getDomNode(); // null when the editor has no model
+  if (domNode && editor.getRawOptions().allowOverflow !== false) {
+    const rect = domNode.getBoundingClientRect(), { innerWidth, innerHeight } = domNode.ownerDocument.defaultView;
     const editorWidth = width;
     width = Math.max(width, Math.min(600, innerWidth));
     height = Math.max(height, Math.min(600, innerHeight));
