@@ -14,3 +14,13 @@ bun dev
 ```
 
 Then open [http://localhost:8000](http://localhost:8000) in your browser.
+
+## Releasing
+
+List each change under `## Unreleased` in `CHANGELOG.md`. Then, on an up-to-date `main`, run:
+
+```
+bun release 0.5.1
+```
+
+This sets the version in `package.json` and `CHANGELOG.md`, shows you the change, and asks before pushing it to `main` with a `v0.5.1` tag. The [release workflow](.github/workflows/release.yml) then builds the package, publishes it to npm and creates the GitHub release.
