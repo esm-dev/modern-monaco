@@ -5,6 +5,7 @@
 - Let the command palette and other quick inputs extend beyond small editors, and keep them inside the window. Set the editor option `allowOverflow: false` for the previous behavior. If a small editor's parent has `overflow: hidden`, the parent clips the list and may scroll the input box out of view: set `fixedOverflowWidgets: true` or `allowOverflow: false` there
 - Fix the position of overflowing overlay widgets on scrolled pages when `fixedOverflowWidgets` is enabled
 - Fix `uri.with is not a function` errors, such as in diff editors, for models created without a URI
+- Set the `typescript` peer dependency to `^6.0.0`. TypeScript 7's main module has no language service, so loading modern-monaco from esm.sh failed to start the TypeScript worker
 
 ## v0.5.0
 
