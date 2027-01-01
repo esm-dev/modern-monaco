@@ -19,13 +19,15 @@ Object.assign(editor, {
     container: HTMLElement,
     options?: editor.IStandaloneEditorConstructionOptions,
   ): editor.IStandaloneCodeEditor => {
-    return create(
-      container,
-      {
-        ...defaultEditorOptions,
-        ...options,
-      } satisfies typeof options,
-    );
+    if (options?.model !== undefined) {
+      return create(container, { ...defaultEditorOptions, ...options });
+    }
+    // Monaco would create a model without a file extension in its URI, which the TypeScript worker can't load.
+    const model = editor.createModel(options?.value ?? "", options?.language || "plaintext");
+    const codeEditor = create(container, { ...defaultEditorOptions, ...options, model });
+    // let the editor dispose the model, as it does with the models it creates itself
+    Reflect.set(codeEditor, "_ownsModel", true);
+    return codeEditor;
   },
   createModel: (
     value: string,
